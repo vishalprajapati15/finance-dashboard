@@ -13,13 +13,13 @@ export async function POST(req: NextRequest) {
     await dbConnect();
 
     // Only allow owner self-registration if no owner exists yet.
-    const existingOwner = await User.findOne({ role: "owner" }).lean();
-    if (existingOwner) {
-      throw new ApiError(
-        "An owner account already exists for this application. Public owner registration is disabled.",
-        403
-      );
-    }
+    // const existingOwner = await User.findOne({ role: "owner" }).lean();
+    // if (existingOwner) {
+    //   throw new ApiError(
+    //     "An owner account already exists for this application. Public owner registration is disabled.",
+    //     403
+    //   );
+    // }
 
     const body = await req.json();
     const parsed = registerOwnerSchema.safeParse(body);
