@@ -148,6 +148,10 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const session = await requireSession(["partner", "worker"]);
+    const creatorRole = session.role;
+    if (creatorRole !== "partner" && creatorRole !== "worker") {
+      throw new ApiError("You do not have permission to perform this action.", 403);
+    }
     await dbConnect();
 
     const body = await req.json();
@@ -166,14 +170,14 @@ export async function POST(req: NextRequest) {
     const { partnerShare, ownerShare } = calculateShares(
       amountPaise,
       service.serviceType,
-      session.role as "partner" | "worker",
+      creatorRole,
       service.partnerSharePercentage
     );
 
     const entry = await Entry.create({
       shopId: session.shopId,
       createdBy: session.userId,
-      createdByRole: session.role,
+      createdByRole: creatorRole,
       serviceId: service._id,
       serviceName: service.serviceName,
       serviceTypeSnapshot: service.serviceType,

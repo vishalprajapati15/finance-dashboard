@@ -7,4 +7,5 @@ export const serviceSchema = z.object({
   description: z.string().trim().optional().or(z.literal("")),
   isActive: z.boolean().optional().default(true),
 });
+export type ServiceFormInput = z.input<typeof serviceSchema>;
 export type ServiceInput = z.infer<typeof serviceSchema>;

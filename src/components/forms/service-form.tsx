@@ -5,7 +5,11 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FiLoader } from "react-icons/fi";
-import { serviceSchema, type ServiceInput } from "@/lib/validations/service";
+import {
+  serviceSchema,
+  type ServiceFormInput,
+  type ServiceInput,
+} from "@/lib/validations/service";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,7 +30,7 @@ export function ServiceForm({ initial, onSuccess }: ServiceFormProps) {
     control,
     watch,
     formState: { errors },
-  } = useForm<ServiceInput>({
+  } = useForm<ServiceFormInput, unknown, ServiceInput>({
     resolver: zodResolver(serviceSchema),
     defaultValues: initial
       ? {

@@ -5,7 +5,11 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FiLoader } from "react-icons/fi";
-import { createEntrySchema, type CreateEntryInput } from "@/lib/validations/entry";
+import {
+  createEntrySchema,
+  type CreateEntryFormInput,
+  type CreateEntryInput,
+} from "@/lib/validations/entry";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -22,7 +26,7 @@ export function EntryForm({ onCreated }: { onCreated: () => void }) {
     reset,
     watch,
     formState: { errors },
-  } = useForm<CreateEntryInput>({
+  } = useForm<CreateEntryFormInput, unknown, CreateEntryInput>({
     resolver: zodResolver(createEntrySchema),
     defaultValues: { serviceId: "", formName: "" },
   });
@@ -54,7 +58,7 @@ export function EntryForm({ onCreated }: { onCreated: () => void }) {
         return;
       }
       toast.success("Entry saved.");
-      reset({ serviceId: "", formName: "", amount: undefined as unknown as number });
+      reset({ serviceId: "", formName: "", amount: undefined });
       onCreated();
     } catch {
       toast.error("Something went wrong. Please try again.");
