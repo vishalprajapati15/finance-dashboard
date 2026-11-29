@@ -9,6 +9,7 @@ export interface IService extends Document {
   serviceType: ServiceType;
   partnerSharePercentage: number;
   description?: string;
+  allowedPaymentMethods: ("cash" | "upi")[];
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -21,6 +22,7 @@ const ServiceSchema = new Schema<IService>(
     serviceType: { type: String, enum: ["shared", "non-shared"], required: true, default: "non-shared" },
     partnerSharePercentage: { type: Number, default: 50, min: 0, max: 100 },
     description: { type: String, trim: true },
+    allowedPaymentMethods: { type: [String], enum: ["cash", "upi"], default: ["cash", "upi"] },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
@@ -30,3 +32,4 @@ ServiceSchema.index({ shopId: 1, isActive: 1 });
 
 export default (mongoose.models.Service as Model<IService>) ||
   mongoose.model<IService>("Service", ServiceSchema);
+

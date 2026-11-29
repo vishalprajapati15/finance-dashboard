@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       password: hashed,
       role: "owner",
       isActive: true,
-      // temporary placeholder shopId, corrected right after shop creation
+      username: mobile,
       shopId: new mongoose.Types.ObjectId(),
     });
 

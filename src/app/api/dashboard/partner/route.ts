@@ -25,6 +25,8 @@ export async function GET() {
             totalCollection: { $sum: "$amount" },
             partnerShare: { $sum: "$partnerShare" },
             ownerShare: { $sum: "$ownerShare" },
+            cashCollection: { $sum: { $cond: [{ $eq: ["$paymentMethod", "cash"] }, "$amount", 0] } },
+            upiCollection: { $sum: { $cond: [{ $eq: ["$paymentMethod", "upi"] }, "$amount", 0] } },
           },
         },
       ]),
@@ -41,7 +43,7 @@ export async function GET() {
       ]),
     ]);
 
-    const today = todayAgg[0] ?? { totalEntries: 0, totalCollection: 0, partnerShare: 0, ownerShare: 0 };
+    const today = todayAgg[0] ?? { totalEntries: 0, totalCollection: 0, partnerShare: 0, ownerShare: 0, cashCollection: 0, upiCollection: 0 };
     const month = monthAgg[0] ?? { totalEntries: 0, totalCollection: 0, partnerEarnings: 0 };
 
     return NextResponse.json({
@@ -50,6 +52,8 @@ export async function GET() {
         totalCollection: today.totalCollection,
         partnerShare: today.partnerShare,
         ownerShare: today.ownerShare,
+        cashCollection: today.cashCollection,
+        upiCollection: today.upiCollection,
       },
       month: {
         totalEntries: month.totalEntries,

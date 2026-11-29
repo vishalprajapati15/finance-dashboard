@@ -26,6 +26,8 @@ export async function GET() {
               totalEntries: { $sum: 1 },
               ownerCollection: { $sum: "$ownerShare" },
               partnerCollection: { $sum: "$partnerShare" },
+              cashCollection: { $sum: { $cond: [{ $eq: ["$paymentMethod", "cash"] }, "$amount", 0] } },
+              upiCollection: { $sum: { $cond: [{ $eq: ["$paymentMethod", "upi"] }, "$amount", 0] } },
             },
           },
         ]),
@@ -66,6 +68,8 @@ export async function GET() {
       totalEntries: 0,
       ownerCollection: 0,
       partnerCollection: 0,
+      cashCollection: 0,
+      upiCollection: 0,
     };
 
     const dayLabels = getLastNDayLabelsIST(7);
@@ -78,6 +82,8 @@ export async function GET() {
         totalEntries: todaySummary.totalEntries,
         ownerCollection: todaySummary.ownerCollection,
         partnerCollection: todaySummary.partnerCollection,
+        cashCollection: todaySummary.cashCollection,
+        upiCollection: todaySummary.upiCollection,
       },
       totalPartners,
       totalWorkers,

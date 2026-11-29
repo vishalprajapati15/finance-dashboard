@@ -7,6 +7,7 @@ export interface IUser extends Document {
   name: string;
   email: string;
   mobile: string;
+  username?: string;
   password: string;
   address?: string;
   role: UserRole;
@@ -21,9 +22,21 @@ const UserSchema = new Schema<IUser>(
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true, lowercase: true },
     mobile: { type: String, required: true, trim: true, unique: true, index: true },
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      sparse: true,
+      required: true,
+      unique: true,
+    },
     password: { type: String, required: true, select: false },
     address: { type: String, trim: true },
-    role: { type: String, enum: ["owner", "partner", "worker"], required: true },
+    role: {
+      type: String,
+      enum: ["owner", "partner", "worker"],
+      required: true,
+    },
     shopId: { type: Schema.Types.ObjectId, ref: "Shop", required: true, index: true },
     isActive: { type: Boolean, default: true },
   },

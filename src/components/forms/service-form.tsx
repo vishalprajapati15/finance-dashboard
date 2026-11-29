@@ -5,12 +5,10 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FiLoader } from "react-icons/fi";
-import {
-  serviceSchema,
-  type ServiceFormInput,
-  type ServiceInput,
-} from "@/lib/validations/service";
+import { serviceSchema, type ServiceInput } from "@/lib/validations/service";
+import type { z } from "zod";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -29,23 +27,45 @@ export function ServiceForm({ initial, onSuccess }: ServiceFormProps) {
     handleSubmit,
     control,
     watch,
+    setValue,
     formState: { errors },
-  } = useForm<ServiceFormInput, unknown, ServiceInput>({
+  } = useForm<
+    z.input<typeof serviceSchema>,
+    unknown,
+    z.output<typeof serviceSchema>
+  >({
     resolver: zodResolver(serviceSchema),
     defaultValues: initial
       ? {
-          serviceName: initial.serviceName,
-          serviceType: initial.serviceType,
-          partnerSharePercentage: initial.partnerSharePercentage,
-          description: initial.description ?? "",
-          isActive: initial.isActive,
-        }
-      : { serviceType: "non-shared", partnerSharePercentage: 50, isActive: true },
+        serviceName: initial.serviceName,
+        serviceType: initial.serviceType,
+        partnerSharePercentage: initial.partnerSharePercentage,
+        description: initial.description ?? "",
+        allowedPaymentMethods: initial.allowedPaymentMethods?.length
+          ? initial.allowedPaymentMethods
+          : ["cash", "upi"],
+        isActive: initial.isActive,
+      }
+      : {
+        serviceName: "",
+        serviceType: "non-shared",
+        partnerSharePercentage: 50,
+        allowedPaymentMethods: ["cash", "upi"],
+        isActive: true,
+      },
   });
 
   const serviceType = watch("serviceType");
+  const allowedPaymentMethods = watch("allowedPaymentMethods") ?? [];
 
-  async function onSubmit(data: ServiceInput) {
+  function togglePaymentMethod(method: "cash" | "upi", checked: boolean) {
+    const next = checked
+      ? [...allowedPaymentMethods, method]
+      : allowedPaymentMethods.filter((item) => item !== method);
+    setValue("allowedPaymentMethods", next, { shouldValidate: true });
+  }
+
+  async function onSubmit(data: z.output<typeof serviceSchema>) {
     setSubmitting(true);
     try {
       const url = initial ? `/api/services/${initial._id}` : "/api/services";
@@ -105,6 +125,20 @@ export function ServiceForm({ initial, onSuccess }: ServiceFormProps) {
             {...register("partnerSharePercentage")}
           />
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label>Allowed payment methods</Label>
+        <div className="flex flex-wrap gap-5 rounded-md border border-border p-3">
+          {(["cash", "upi"] as const).map((method) => (
+            <label key={method} className="flex cursor-pointer items-center gap-2 text-sm capitalize">
+              <Checkbox checked={allowedPaymentMethods.includes(method)} onCheckedChange={(checked) => togglePaymentMethod(method, checked === true)} />
+              {method}
+            </label>
+          ))}
+        </div>
+        {errors.allowedPaymentMethods && <p className="text-xs text-danger">{errors.allowedPaymentMethods.message}</p>}
+        <p className="text-xs text-muted-foreground">Users can select only the payment methods enabled here.</p>
       </div>
 
       <div className="space-y-2">

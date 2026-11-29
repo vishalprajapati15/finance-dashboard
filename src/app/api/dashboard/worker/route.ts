@@ -16,13 +16,13 @@ export async function GET() {
 
     const agg = await Entry.aggregate([
       { $match: { shopId, createdBy, createdAt: { $gte: start, $lt: end } } },
-      { $group: { _id: null, totalEntries: { $sum: 1 }, totalCollection: { $sum: "$amount" } } },
+      { $group: { _id: null, totalEntries: { $sum: 1 }, totalCollection: { $sum: "$amount" }, cashCollection: { $sum: { $cond: [{ $eq: ["$paymentMethod", "cash"] }, "$amount", 0] } }, upiCollection: { $sum: { $cond: [{ $eq: ["$paymentMethod", "upi"] }, "$amount", 0] } } } },
     ]);
 
-    const today = agg[0] ?? { totalEntries: 0, totalCollection: 0 };
+    const today = agg[0] ?? { totalEntries: 0, totalCollection: 0, cashCollection: 0, upiCollection: 0 };
 
     return NextResponse.json({
-      today: { totalEntries: today.totalEntries, totalCollection: today.totalCollection },
+      today: { totalEntries: today.totalEntries, totalCollection: today.totalCollection, cashCollection: today.cashCollection, upiCollection: today.upiCollection },
     });
   } catch (err) {
     return handleApiError(err);

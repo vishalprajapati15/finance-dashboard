@@ -8,6 +8,7 @@ export interface EntryRow {
   serviceTypeSnapshot: "shared" | "non-shared";
   partnerSharePercentageSnapshot: number;
   formName?: string;
+  paymentMethod: "cash" | "upi";
   amount: number;
   partnerShare: number;
   ownerShare: number;
@@ -21,6 +22,7 @@ export interface ServiceRow {
   serviceType: "shared" | "non-shared";
   partnerSharePercentage: number;
   description?: string;
+  allowedPaymentMethods: ("cash" | "upi")[];
   isActive: boolean;
   createdAt: string;
 }
@@ -29,6 +31,7 @@ export interface UserRow {
   _id: string;
   name: string;
   email: string;
+  username?: string;
   mobile: string;
   address?: string;
   role: "owner" | "partner" | "worker";

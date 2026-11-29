@@ -1,7 +1,6 @@
 "use client";
-
 import { useEffect, useState } from "react";
-import { FiDollarSign, FiList, FiUser, FiUsers, FiBriefcase, FiUserCheck } from "react-icons/fi";
+import { FiDollarSign, FiList, FiUser, FiUsers, FiBriefcase, FiUserCheck, FiCreditCard, FiSmartphone } from "react-icons/fi";
 import { toast } from "sonner";
 import { StatCard } from "@/components/shared/stat-card";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -24,7 +23,7 @@ interface RecentEntry {
 }
 
 interface OwnerDashboardData {
-  today: { totalCollection: number; totalEntries: number; ownerCollection: number; partnerCollection: number };
+  today: { totalCollection: number; totalEntries: number; ownerCollection: number; partnerCollection: number; cashCollection: number; upiCollection: number };
   totalPartners: number;
   totalWorkers: number;
   dailyCollection: { date: string; total: number }[];
@@ -58,7 +57,7 @@ export default function OwnerDashboardPage() {
 
   if (!data) {
     return (
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-4">
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton key={i} className="h-24" />
         ))}
@@ -80,6 +79,8 @@ export default function OwnerDashboardPage() {
         <StatCard index={3} label="Partner Collection" value={paiseToRupeesDisplay(data.today.partnerCollection)} icon={FiUser} accent="warning" />
         <StatCard index={4} label="Total Partners" value={String(data.totalPartners)} icon={FiBriefcase} accent="primary" />
         <StatCard index={5} label="Total Workers" value={String(data.totalWorkers)} icon={FiUsers} accent="secondary" />
+        <StatCard index={6} label="Today's Cash" value={paiseToRupeesDisplay(data.today.cashCollection)} icon={FiCreditCard} accent="success" />
+        <StatCard index={7} label="Today's UPI" value={paiseToRupeesDisplay(data.today.upiCollection)} icon={FiSmartphone} accent="primary" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

@@ -11,6 +11,7 @@ export interface IEntry extends Document {
   serviceTypeSnapshot: ServiceType;
   partnerSharePercentageSnapshot: number;
   formName?: string;
+  paymentMethod?: "cash" | "upi";
   amount: number; // integer paise
   partnerShare: number; // integer paise
   ownerShare: number; // integer paise
@@ -28,6 +29,7 @@ const EntrySchema = new Schema<IEntry>(
     serviceTypeSnapshot: { type: String, enum: ["shared", "non-shared"], required: true },
     partnerSharePercentageSnapshot: { type: Number, required: true },
     formName: { type: String, trim: true },
+    paymentMethod: { type: String, required: true, enum: ["cash", "upi"] },
     amount: { type: Number, required: true, min: 0 },
     partnerShare: { type: Number, required: true, min: 0 },
     ownerShare: { type: Number, required: true, min: 0 },

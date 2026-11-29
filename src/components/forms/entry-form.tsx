@@ -5,11 +5,8 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FiLoader } from "react-icons/fi";
-import {
-  createEntrySchema,
-  type CreateEntryFormInput,
-  type CreateEntryInput,
-} from "@/lib/validations/entry";
+import { createEntrySchema, type CreateEntryInput } from "@/lib/validations/entry";
+import type { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -25,14 +22,32 @@ export function EntryForm({ onCreated }: { onCreated: () => void }) {
     control,
     reset,
     watch,
+    setValue,
     formState: { errors },
-  } = useForm<CreateEntryFormInput, unknown, CreateEntryInput>({
+  } = useForm<
+    z.input<typeof createEntrySchema>,
+    unknown,
+    z.output<typeof createEntrySchema>
+  >({
     resolver: zodResolver(createEntrySchema),
-    defaultValues: { serviceId: "", formName: "" },
+    defaultValues: {
+      serviceId: "",
+      formName: "",
+      paymentMethod: "cash",
+    },
   });
 
   const serviceId = watch("serviceId");
   const selectedService = services.find((s) => s._id === serviceId);
+
+  useEffect(() => {
+    if (!selectedService) return;
+    const methods = selectedService.allowedPaymentMethods?.length ? selectedService.allowedPaymentMethods : ["cash", "upi"];
+    const current = watch("paymentMethod");
+    if (!methods.includes(current)) {
+      setValue("paymentMethod", methods[0] as "cash" | "upi", { shouldValidate: true });
+    }
+  }, [selectedService, setValue, watch]);
 
   useEffect(() => {
     fetch("/api/services?activeOnly=true")
@@ -44,7 +59,7 @@ export function EntryForm({ onCreated }: { onCreated: () => void }) {
       .catch(() => toast.error("Could not load active services."));
   }, []);
 
-  async function onSubmit(data: CreateEntryInput) {
+  async function onSubmit(data: z.output<typeof createEntrySchema>) {
     setSubmitting(true);
     try {
       const res = await fetch("/api/entries", {
@@ -58,7 +73,12 @@ export function EntryForm({ onCreated }: { onCreated: () => void }) {
         return;
       }
       toast.success("Entry saved.");
-      reset({ serviceId: "", formName: "", amount: undefined });
+      reset({
+        serviceId: "",
+        formName: "",
+        paymentMethod: "cash",
+        amount: undefined,
+      });
       onCreated();
     } catch {
       toast.error("Something went wrong. Please try again.");
@@ -92,6 +112,21 @@ export function EntryForm({ onCreated }: { onCreated: () => void }) {
             ? `Shared service — you'll receive ${selectedService.partnerSharePercentage}% of the amount.`
             : "Non-shared service — 100% goes to the shop owner."}
         </p>
+      )}
+
+      {selectedService && (
+        <div className="space-y-2">
+          <Label>Payment method</Label>
+          <div className="flex flex-wrap gap-5 rounded-md border border-border p-3">
+            {(selectedService.allowedPaymentMethods?.length ? selectedService.allowedPaymentMethods : ["cash", "upi"]).map((method) => (
+              <label key={method} className="flex cursor-pointer items-center gap-2 text-sm capitalize">
+                <input type="radio" value={method} {...register("paymentMethod")} className="h-4 w-4 accent-primary" />
+                {method}
+              </label>
+            ))}
+          </div>
+          {errors.paymentMethod && <p className="text-xs text-danger">{errors.paymentMethod.message}</p>}
+        </div>
       )}
 
       <div className="space-y-2">

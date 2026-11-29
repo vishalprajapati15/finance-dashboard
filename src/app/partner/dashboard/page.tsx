@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiList, FiDollarSign, FiUser, FiUserCheck } from "react-icons/fi";
+import { FiList, FiDollarSign, FiUser, FiUserCheck, FiCreditCard, FiSmartphone } from "react-icons/fi";
 import { toast } from "sonner";
 import { StatCard } from "@/components/shared/stat-card";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { paiseToRupeesDisplay } from "@/lib/utils";
 
 interface PartnerDashboardData {
-  today: { totalEntries: number; totalCollection: number; partnerShare: number; ownerShare: number };
+  today: { totalEntries: number; totalCollection: number; partnerShare: number; ownerShare: number; cashCollection: number; upiCollection: number };
   month: { totalEntries: number; totalCollection: number; partnerEarnings: number };
 }
 
@@ -38,7 +38,7 @@ export default function PartnerDashboardPage() {
 
   if (!data) {
     return (
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24" />)}
       </div>
     );
@@ -58,6 +58,8 @@ export default function PartnerDashboardPage() {
           <StatCard index={1} label="Total collection" value={paiseToRupeesDisplay(data.today.totalCollection)} icon={FiDollarSign} accent="primary" />
           <StatCard index={2} label="Your share" value={paiseToRupeesDisplay(data.today.partnerShare)} icon={FiUser} accent="success" />
           <StatCard index={3} label="Owner share" value={paiseToRupeesDisplay(data.today.ownerShare)} icon={FiUserCheck} accent="warning" />
+          <StatCard index={4} label="Today's Cash" value={paiseToRupeesDisplay(data.today.cashCollection)} icon={FiCreditCard} accent="success" />
+          <StatCard index={5} label="Today's UPI" value={paiseToRupeesDisplay(data.today.upiCollection)} icon={FiSmartphone} accent="primary" />
         </CardContent>
       </Card>
 

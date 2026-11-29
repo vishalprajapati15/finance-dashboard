@@ -148,10 +148,6 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const session = await requireSession(["partner", "worker"]);
-    const creatorRole = session.role;
-    if (creatorRole !== "partner" && creatorRole !== "worker") {
-      throw new ApiError("You do not have permission to perform this action.", 403);
-    }
     await dbConnect();
 
     const body = await req.json();
@@ -159,30 +155,36 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       throw new ApiError(parsed.error.issues[0]?.message ?? "Invalid input.", 422);
     }
-    const { serviceId, formName, amount } = parsed.data;
+    const { serviceId, formName, amount, paymentMethod } = parsed.data;
     assertValidObjectId(serviceId, "service ID");
 
     const service = await Service.findOne({ _id: serviceId, shopId: session.shopId });
     if (!service) throw new ApiError("Service not found.", 404);
     if (!service.isActive) throw new ApiError("This service is inactive and cannot be used for new entries.", 400);
 
+    const allowedMethods = service.allowedPaymentMethods?.length ? service.allowedPaymentMethods : ["cash", "upi"];
+    if (!allowedMethods.includes(paymentMethod)) {
+      throw new ApiError("This payment method is not enabled for the selected service.", 422);
+    }
+
     const amountPaise = rupeesToPaise(amount);
     const { partnerShare, ownerShare } = calculateShares(
       amountPaise,
       service.serviceType,
-      creatorRole,
+      session.role as "partner" | "worker",
       service.partnerSharePercentage
     );
 
     const entry = await Entry.create({
       shopId: session.shopId,
       createdBy: session.userId,
-      createdByRole: creatorRole,
+      createdByRole: session.role === "partner" ? "partner" : "worker",
       serviceId: service._id,
       serviceName: service.serviceName,
       serviceTypeSnapshot: service.serviceType,
       partnerSharePercentageSnapshot: service.partnerSharePercentage,
       formName: formName || undefined,
+      paymentMethod,
       amount: amountPaise,
       partnerShare,
       ownerShare,

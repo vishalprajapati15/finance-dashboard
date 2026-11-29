@@ -11,7 +11,11 @@ const ROLE_PREFIX: Record<string, string> = {
 
 function getJwtSecretKey(): Uint8Array {
   const secret = process.env.JWT_SECRET;
-  if (!secret) return new Uint8Array();
+
+  if (!secret || secret.length < 32) {
+    throw new Error("Invalid JWT_SECRET configuration.");
+  }
+
   return new TextEncoder().encode(secret);
 }
 

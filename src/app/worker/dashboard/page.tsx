@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiList, FiDollarSign } from "react-icons/fi";
+import { FiList, FiDollarSign, FiCreditCard, FiSmartphone } from "react-icons/fi";
 import { toast } from "sonner";
 import { StatCard } from "@/components/shared/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { paiseToRupeesDisplay } from "@/lib/utils";
 
 export default function WorkerDashboardPage() {
-  const [data, setData] = useState<{ today: { totalEntries: number; totalCollection: number } } | null>(null);
+  const [data, setData] = useState<{ today: { totalEntries: number; totalCollection: number; cashCollection: number; upiCollection: number } } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,6 +47,8 @@ export default function WorkerDashboardPage() {
       <div className="grid grid-cols-2 gap-4">
         <StatCard index={0} label="Today's entries" value={String(data.today.totalEntries)} icon={FiList} accent="secondary" />
         <StatCard index={1} label="Today's collection" value={paiseToRupeesDisplay(data.today.totalCollection)} icon={FiDollarSign} accent="primary" />
+        <StatCard index={2} label="Today's Cash" value={paiseToRupeesDisplay(data.today.cashCollection)} icon={FiCreditCard} accent="success" />
+        <StatCard index={3} label="Today's UPI" value={paiseToRupeesDisplay(data.today.upiCollection)} icon={FiSmartphone} accent="primary" />
       </div>
     </div>
   );
