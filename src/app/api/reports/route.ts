@@ -1,3 +1,4 @@
+export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
@@ -11,11 +12,7 @@ import {
 } from "@/lib/date-utils";
 import { requireSession, handleApiError, ApiError } from "@/lib/permissions";
 
-/**
- * GET /api/reports?period=today|yesterday|week|month|custom&dateFrom=&dateTo=
- * Owner only. Returns totals + service-wise + partner-wise breakdowns for
- * the requested period, all computed server-side from real entries.
- */
+
 export async function GET(req: NextRequest) {
   try {
     const session = await requireSession(["owner"]);

@@ -1,3 +1,4 @@
+export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
@@ -13,17 +14,6 @@ function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * GET /api/entries
- * Role-scoped entry listing with search/filter/sort/pagination, and an
- * optional CSV export (owner only). Access rules (enforced here, never
- * trusted from the client):
- *  - owner: every entry in their shop, full filter set.
- *  - partner: only their own entries. Defaults to "today" unless an
- *             explicit date range is supplied (used by the performance page).
- *  - worker: only their own entries, ALWAYS scoped to today - date params
- *            from the client are ignored outright.
- */
 export async function GET(req: NextRequest) {
   try {
     const session = await requireSession();
