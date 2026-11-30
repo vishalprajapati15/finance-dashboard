@@ -61,7 +61,15 @@ export async function GET() {
           { $unwind: "$user" },
           { $project: { name: "$user.name", total: 1, entries: 1 } },
         ]),
-        Entry.find({ shopId }).sort({ createdAt: -1 }).limit(8).populate("createdBy", "name role").lean(),
+        Entry.find({ shopId })
+          .sort({ createdAt: -1 })
+          .limit(8)
+          .populate({
+            path: "createdBy",
+            model: User,
+            select: "name role",
+          })
+          .lean(),
       ]);
 
     const todaySummary = todayAgg[0] ?? {

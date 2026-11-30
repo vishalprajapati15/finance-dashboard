@@ -1,3 +1,5 @@
+export const runtime = "nodejs";
+
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import Entry from "@/models/Entry";
@@ -10,9 +12,6 @@ import {
   assertValidObjectId,
 } from "@/lib/permissions";
 
-export const runtime = "nodejs";
-
-// GET: owner (any entry in shop) or the entry's own creator.
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -26,7 +25,11 @@ export async function GET(
     await dbConnect();
 
     const entry = await Entry.findById(id)
-      .populate("createdBy", "name role")
+      .populate({
+        path: "createdBy",
+        model: User,
+        select: "name role",
+      })
       .lean();
 
     if (!entry) {

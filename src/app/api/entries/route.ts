@@ -76,7 +76,14 @@ export async function GET(req: NextRequest) {
 
     if (sp.get("format") === "csv") {
       if (session.role !== "owner") throw new ApiError("Only the owner can export entries.", 403);
-      const all = await Entry.find(filter).sort({ createdAt: sort }).populate("createdBy", "name role").lean();
+      const all = await Entry.find(filter)
+        .sort({ createdAt: sort })
+        .populate({
+          path: "createdBy",
+          model: User,
+          select: "name role",
+        })
+        .lean();
       const header = [
         "Entry ID", "User Name", "User Role", "Service", "Form Name", "Amount (INR)",
         "Revenue Type", "Partner Share (INR)", "Owner Share (INR)", "Date", "Time",
@@ -117,7 +124,11 @@ export async function GET(req: NextRequest) {
         .sort({ createdAt: sort })
         .skip((page - 1) * limit)
         .limit(limit)
-        .populate("createdBy", "name role")
+        .populate({
+          path: "createdBy",
+          model: User,
+          select: "name role",
+        })
         .lean(),
       Entry.countDocuments(filter),
     ]);
