@@ -1,4 +1,4 @@
-export const runtime = "nodejs";
+import User from "@/models/User";
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
